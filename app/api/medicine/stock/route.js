@@ -1,32 +1,29 @@
 import { connectDB } from "@/app/config/mongodb";
 import Medicine from "@/app/models/Medicine";
 
-const STAFF = {
-  Ali: "123",
-  Ahmed: "456",
-  Sara: "789",
-};
+const STAFF = JSON.parse(process.env.STAFF_DATA || "[]");
 
 export async function PUT(req) {
   await connectDB();
 
   const { id, quantity, name, password } = await req.json();
 
-  // ✅ verify staff
-  if (!STAFF[name] || STAFF[name] !== password) {
+  // ✅ FIXED: array validation
+  const staff = STAFF.find(
+    (s) => s.name === name && s.password === password
+  );
+
+  if (!staff) {
     return Response.json({ error: "Invalid credentials" });
   }
 
   const med = await Medicine.findById(id);
 
   if (!med) {
-    return Response.json({ error: "Medicine not found" });
+    return Response.json({ error: "Not found" });
   }
 
-  // ✅ add stock
   med.stock += Number(quantity);
-
-  // ✅ update audit
   med.lastUpdatedBy = name;
   med.lastUpdatedAt = new Date();
 

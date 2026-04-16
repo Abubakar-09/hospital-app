@@ -1,7 +1,7 @@
 import { connectDB } from "@/app/config/mongodb";
 import Medicine from "@/app/models/Medicine";
 
-const ADMIN_PASS = "admin123";
+const ADMIN_PASS = process.env.ADMIN_PASS;
 
 export async function DELETE(req) {
   await connectDB();
